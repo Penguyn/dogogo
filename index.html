@@ -137,7 +137,7 @@ const BK='#373137',DOGS=[
  {id:'buddy',n:'Dzmaka',c:'#cda06a',back:'#a97a4c',belly:'#f5ead6',chest:'#f5ead6',muz:'#5f4c46',blaze:1,ear:'fold',earC:'#8d6340',leg:'#ecdabb',z:1.16},
  {id:'winnie',n:'Winnie',c:'#29242a',muz:'#c8783a',neck:'#29242a',chest:'#d08a4a',brow:'#d5843a',ear:'long',earC:'#1d191e',leg:'#c0702f',paw:'#d58c4a',tailC:'#29242a',z:.86},
  {id:'sleepy',n:'Dedas Katsi',c:'#dcae6c',belly:'#efd5a4',muz:'#efd9b0',ear:'long',earC:'#b98548',sleepy:1,z:1.08,fluffy:1},
- {id:'grizzly',n:'Grizzly',c:'#a9522b',belly:'#bd6d40',head:'#b5603a',crown:'#dda16b',muz:'#a4502f',ear:'curl',earC:'#d08c55',leg:'#cf905e',paw:'#5d3a2a',tail:'stub',tailC:'#c87c4e',acc:'collar',z:1.04}];
+ {id:'grizzly',n:'Grizzly',c:'#a9522b',belly:'#bd6d40',head:'#b5603a',muz:'#a4502f',ear:'curl',earC:'#d08c55',leg:'#cf905e',paw:'#5d3a2a',tail:'stub',tailC:'#c87c4e',acc:'collar',z:1.04}];
 // ---- saved choices
 const KEY='street-dog-rescue-1';
 let sv={hero:'Baia',helper:'My love',hair:'#472419',coat:'#f0e6d6',pants:'#5a2433',hat:'#f7f0e2',best:0,total:0,mute:false,names:{},saved:{},night:0,run:null,scores:[],player:''};
@@ -208,10 +208,13 @@ const COATS=['#d99a55','#8a5a3a','#f1e6d2','#4b4345','#b9b2ab','#c9793c'];
 function reset(run){G={score:run?run.score:0,safe:run?run.safe:0,tonight:0,her:mk(7,13),want:null,trail:[],pack:[],free:[],men:[],vans:[{x:0,dogs:[]},{x:14,dogs:[]}],yard:[],pops:[],pie:null,pieT:7,key:null,keyT:6,helper:null,helperT:9,menT:0,puffs:[],power:0,shield:0,dogT:0,shake:0,seen:1,time:0,len:NIGHT,home:[],note:'',noteT:0};G.seen=lvl();addMan();spawnDog();spawnDog()}
 function addMan(){const v=G.men.length%2?14:0;G.men.push({...mk(v,8),carry:null,stun:1,imm:0,goal:null})}
 function freeCell(gap){const h=pos(G.her),c=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(at(x,y)=='.'&&!(x==7&&(y==7||y==9))&&dist([x,y],h)>=gap&&dist([x,y],[0,8])>3.5&&dist([x,y],[14,8])>3.5&&![G.pie,G.key,G.helper].some(i=>i&&dist(i,[x,y])<2)&&!G.men.some(m=>dist(pos(m),[x,y])<4)&&!G.free.some(d=>dist([d.x,d.y],[x,y])<3))c.push([x,y]);return c.length?c[R()*c.length|0]:null}
+const GRIZ=DOGS.findIndex(d=>d.id=='grizzly');
+function bringGrizzly(){const[x,y]=G.helper;G.griz=null;if([...G.pack,...G.men.map(m=>m.carry),...G.vans.flatMap(v=>v.dogs)].some(d=>d&&d.f==GRIZ))return;G.free=G.free.filter(d=>d.f!=GRIZ);
+  const o=[[-1,0],[1,0],[0,1],[0,-1]].find(([a,b])=>at(x+a,y+b)=='.')||[-1,0];G.griz=[x+(o[0]>0?1.15:o[0]*.85),y+o[1]*.85+(o[1]?0:.08),o[0]<0?1:-1]}
 const maxMen=()=>1+Math.min(3,lvl()>>1);
 function spawnDog(){const c=freeCell(4);if(!c)return;
   const out=[...G.free,...G.pack,...G.men.map(m=>m.carry),...G.vans.flatMap(v=>v.dogs)].map(d=>d&&d.f);
-  const ok=i=>!out.includes(i)&&!G.home.includes(i);let fr=CH[chapter].dogs.filter(ok);if(!fr.length)fr=DOGS.map((_,i)=>i).filter(ok);
+  const ok=i=>!(i==GRIZ&&G.helper&&G.griz)&&!out.includes(i)&&!G.home.includes(i);let fr=CH[chapter].dogs.filter(ok);if(!fr.length)fr=DOGS.map((_,i)=>i).filter(ok);
   const f=fr.length&&R()<.75?fr[R()*fr.length|0]:null;
   G.free.push({x:c[0],y:c[1],f,c:f==null?COATS[R()*COATS.length|0]:null,s:R()*9,face:R()<.5?-1:1,flop:R()<.5,born:clock})}
 const look=d=>d.f==null?{c:d.c,ear:d.flop?'flop':'up',tag:1}:DOGS[d.f];
@@ -255,7 +258,7 @@ function step(dt){
   if(!G.key&&lostN()&&(G.keyT-=dt*(lostN()>1?1.8:1))<=0){G.key=freeCell(4);if(G.key)say(tr('A van key! Grab it'))}
   if(G.key&&dist(G.key,hp)<.6){const v=G.vans.find(v=>v.dogs.length);G.key=null;G.keyT=14;if(v){const d=v.dogs.pop();join(d,hp[0],hp[1]);add(150);pop(hp[0],hp[1]-.6,tr('{0} is free! +150',nm(d)||tr('One dog')),'#ffce4a')}[660,880,1320].forEach((f,j)=>beep(f,f,.1,'triangle',.08,j*.07))}
   // her helper chases half the catchers home
-  if(!G.helper&&G.men.length>1&&(G.helperT-=dt*(G.men.length-1))<=0){G.helper=freeCell(4);if(G.helper)say(tr('{0} is here to help!',helpName()))}
+  if(!G.helper&&G.men.length>1&&(G.helperT-=dt*(G.men.length-1))<=0){G.helper=freeCell(4);if(G.helper)bringGrizzly();if(G.helper)say(tr('{0} is here to help!',helpName()))}
   if(G.helper&&dist(G.helper,hp)<.7){G.helper=null;G.helperT=34;const go=[...G.men].sort((a,b)=>!!b.carry-!!a.carry||dist(pos(a),hp)-dist(pos(b),hp)).slice(0,Math.ceil(G.men.length/2));
     go.forEach(m=>{const q=pos(m);if(m.carry)join(m.carry,q[0],q[1]);G.puffs.push({x:q[0],y:q[1],a:0});add(100);pop(q[0],q[1]-.5,tr('Khachapuri time! +100'),'#ffce4a')});G.men=G.men.filter(m=>!go.includes(m));G.menT=16;G.shake=.25;beep(700,200,.3,'square',.06);beep(500,120,.35,'square',.06,.15)}
   G.puffs=G.puffs.filter(q=>(q.a+=dt)<.7);
@@ -437,7 +440,7 @@ function drawDog(x,y,z0,d,o={},c=g){const L=look(d),z=z0*(L.z||1),k=L.c,dk=shade
   if(L.acc=='collar'){ln(.05,'#3f281d',.07,.01,.17,.075,.28,.065);el(c,.27,.09,.022,.026,'#d9d4c8')}
   // head
   if(L.ear=='crop')tri(dk,.3,-.24,.39,-.43,.37,-.2);if(L.ear=='up')tri(dk,.24,-.24,.31,-.4,.35,-.2);
-  el(c,.25,-.13,.185,.165,hd);if(L.crown)el(c,.23,-.235,.115,.06,L.crown);if(L.face)el(c,.31,-.1,.12,.105,L.face);
+  el(c,.25,-.13,.185,.165,hd);if(L.face)el(c,.31,-.1,.12,.105,L.face);
   if(L.blaze)ln(.05,'#fbf6ee',.31,-.245,.37,-.12);
   if(L.jowl){el(c,.36,-.05,.125,.1,mz);el(c,.33,.02,.06,.05,mz)}else el(c,.37,-.07,.1,.075,mz);el(c,.445,-.1,.036,.03,'#17100f');
   if(L.jowl)ln(.022,'#d9647a',.35,.005,.41,.0);
@@ -451,7 +454,7 @@ function drawDog(x,y,z0,d,o={},c=g){const L=look(d),z=z0*(L.z||1),k=L.c,dk=shade
   if(L.tag)rr(c,.1,-.16,.07,.09,.02,'#ffce4a');
   c.restore();
   if(d.f!=null&&!o.quiet&&nm(d))label(nm(d),x,y-z0*.56*Math.max(1,L.z||1),'#ffce4a')}
-function label(t,x,y,f,s=.34){t=caps(t);g.font=`800 ${s}px "Baloo 2","Noto Sans Georgian",sans-serif`;g.textAlign='center';const w=g.measureText(t).width/2;x=Math.max(w+.1,Math.min(W-w-.1,x));g.lineJoin='round';g.lineWidth=.12;g.strokeStyle='#33170f';g.strokeText(t,x,y);g.fillStyle=f;g.fillText(t,x,y)}
+function label(t,x,y,f,s=.34){t=caps(t);g.font=`800 ${s}px "Baloo 2","Noto Sans Georgian",sans-serif`;g.textAlign='center';const w=g.measureText(t).width/2;x=Math.max(w+.1,Math.min(W-w-.6,x));g.lineJoin='round';g.lineWidth=.12;g.strokeStyle='#33170f';g.strokeText(t,x,y);g.fillStyle=f;g.fillText(t,x,y)}
 function legs(c,run,colr){const s=run&&!calm?Math.sin(clock*14)*.09:0;c.strokeStyle=colr;c.lineWidth=.12;c.lineCap='round';for(const[a,q]of[[-.08,s],[.08,-s]]){c.beginPath();c.moveTo(a,.15);c.lineTo(a+q,.37);c.stroke()}}
 function drawHer(x,y,run,face,c=g,z=1.28){const live=c==g,K='#26222a',skin='#f3c6a2',line=(w,k,...q)=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)c.lineTo(q[i],q[i+1]);c.stroke()};
   c.save();c.translate(x,y-.1);if(live&&G.shield&&!calm&&Math.sin(clock*30)>.3)c.globalAlpha=.5;c.scale(z*face,z);c.lineCap=c.lineJoin='round';
@@ -617,7 +620,7 @@ function heart(c,x,y,q){c.fillStyle='#e8405a';c.beginPath();c.moveTo(x,y+q);c.be
 let told='';
 function draw(){if(!bg)return;if(mode=='won')return scene();g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);g.scale(S,S);if(G.len)sky(Math.min(1,G.time/G.len));if(G.shake&&!calm)g.translate((R()-.5)*.14,(R()-.5)*.14);
   G.yard.forEach((d,i)=>drawDog(5.5+i,8.42,.72,{...d,face:i%2?-1:1},{quiet:true}));
-  g.save();g.translate(.5,.5);if(G.pie)noodles(...G.pie);if(G.key)key(...G.key);if(G.helper){drawHelper(...G.helper);label(helpName(),G.helper[0],G.helper[1]-.85,'#ffb3c1',.34)}
+  g.save();g.translate(.5,.5);if(G.pie)noodles(...G.pie);if(G.key)key(...G.key);if(G.helper){if(G.griz)drawDog(G.griz[0],G.griz[1],.95,{f:GRIZ,s:2,face:G.griz[2]},{quiet:true});drawHelper(...G.helper);if(G.griz)label(tr('Grizzly'),G.griz[0],G.griz[1]+.6,'#ffce4a',.3);label(helpName(),G.helper[0],G.helper[1]-.85,'#ffb3c1',.34)}
   const it=[];
   G.free.forEach(d=>it.push([d.y,()=>{drawDog(d.x,d.y,1.08,d);const m=G.men.find(m=>m.goal==d);if(m&&dist(pos(m),[d.x,d.y])<5&&(calm||Math.sin(clock*12)>-.4))label('!',d.x+.42,d.y-.32,'#ff6a4a',.62)}]));
   // leash
