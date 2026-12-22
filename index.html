@@ -16,7 +16,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{--dusk:#0000;--veil:#0000;margin:0;background:linear-gradient(var(--veil),var(--veil)),linear-gradient(var(--dusk),var(--dusk)),var(--tile,none),var(--bg);background-size:auto,auto,var(--u,26px) var(--u,26px),auto;background-position:0 0,0 0,var(--bx,0) var(--by,0),0 0;color:#fff;font:500 17px/1.45 "Baloo 2","Noto Sans Georgian",system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-main{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + var(--under,0px)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 header{display:flex;align-items:center;justify-content:space-between;padding:6px 12px}
 body:not([data-mode=play]) header{visibility:hidden}
 h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
@@ -30,7 +30,7 @@ p{margin:0 0 10px}
 canvas{display:block;width:100%;aspect-ratio:15/var(--h,17)}
 #town,#pets{position:fixed;inset:0;width:100%;height:calc(100% + 80px);aspect-ratio:auto;z-index:-3}#dusk{position:fixed;inset:0 0 -80px;z-index:-2}#pets{z-index:-1}
 body:not([data-mode=play]):not([data-mode=won]){--veil:#33170fb3}body[data-mode=won]{background:var(--floor)}
-#over{position:fixed;inset:0;display:grid;place-items:center;background:#33170fb3;box-shadow:0 80px 0 #33170fb3;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#over{position:fixed;inset:0;display:grid;place-items:center;background:#33170fb3;box-shadow:0 80px 0 #33170fb3;padding:calc(max(12px,env(safe-area-inset-top)) + var(--under,0px)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 #over[hidden],#card [hidden]{display:none}
 #card{background:var(--sand);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%}
 #card h2{font-size:22px}#ob ul{margin:0 0 12px;padding-left:20px}
@@ -62,6 +62,9 @@ button svg{width:24px;height:24px;fill:var(--ink)}
 input{font:inherit;min-height:44px;border:0;border-radius:10px;background:var(--sand);color:var(--ink);padding:4px 12px;width:100%}
 /* upright: the map sits right under the score, leaving room for a thumb below */
 @media(max-aspect-ratio:5/4){#stage{align-items:start}}
+/* installed on an iPhone, the system blurs the top 90px or so and leaves a plain strip under the page: keep text out of the first, fade into the second */
+#fade{display:none}
+@media(orientation:portrait){body.iphone{--under:34px}body.iphone #fade{display:block;position:fixed;inset:auto 0 0;height:38px;background:linear-gradient(#5c2a3600,var(--bg));pointer-events:none;z-index:9}body.iphone[data-mode=won]{background:var(--bg)}}
 #party{position:fixed;inset:0;width:100%;height:calc(100% + 80px);aspect-ratio:auto}body:not([data-mode=won]) #party{display:none}
 @media(min-aspect-ratio:5/4){header{position:absolute;inset:0;align-items:flex-start;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));pointer-events:none}#pause{pointer-events:auto}.hud{flex:none;flex-direction:column;align-items:flex-start;gap:12px}#say{flex:none;margin:0;text-align:left;width:min(170px,calc((100vw - 100vh*15/17)/2 - 34px))}
   #over.won{justify-items:start;align-items:center}#over.won #card{max-width:min(320px,34vw)}}
@@ -69,7 +72,7 @@ input{font:inherit;min-height:44px;border:0;border-radius:10px;background:var(--
 </style>
 </head>
 <body>
-<canvas id="town" aria-hidden="true"></canvas><div id="dusk"></div><canvas id="pets" aria-hidden="true"></canvas>
+<canvas id="town" aria-hidden="true"></canvas><div id="dusk"></div><canvas id="pets" aria-hidden="true"></canvas><div id="fade"></div>
 <main>
 <header><h1>DOGoGo</h1>
   <div class="hud"><div><b id="score">0</b><span>Score</span></div><div><b id="lost">0/3</b><span>In vans</span></div><p id="say"></p></div>
@@ -615,6 +618,7 @@ $('mute').onclick=()=>{sv.mute=!sv.mute;icons();save()};
 // ---- home screen app: Android and computers can install with one tap; iPhones only allow it by hand, so show how
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,DROID=/Android/.test(UA),INAPP=/FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|; wv\)/.test(UA);
 const installed=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true;
+if(installed&&/iPhone|iPod/.test(navigator.userAgent))document.body.classList.add('iphone');
 let offer=null;const appBtn=()=>$('inst').hidden=!CLOUD.url||installed||!(offer||IOS||DROID);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;appBtn()});addEventListener('appinstalled',()=>{offer=null;$('inst').hidden=true;view('home')});
 const PIC={share:'<path d="M12 15V3M8 6.5L12 3l4 3.5M8 10H5.5v11h13V10H16"/>',add:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',ok:'<path d="M4.5 12.5l5 5L19.5 7"/>',dots:'<path d="M12 5.5v.1M12 12v.1M12 18.5v.1" stroke-width="3.4"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.4 5.2-5.2 2.4 2.4-5.2z"/>'};
