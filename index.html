@@ -35,6 +35,9 @@ body:not([data-mode=play]):not([data-mode=won]){--veil:#33170fb3}body[data-mode=
 #card{background:var(--sand);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%}
 #card h2{font-size:22px}#ob ul{margin:0 0 12px;padding-left:20px}
 #ob li{margin-bottom:4px;line-height:1.3}
+@media(max-width:350px){#links button{white-space:nowrap;font-size:15px;padding:6px 4px}#links button::before{margin-right:4px}}
+[data-i]::before{content:attr(data-i);content:attr(data-i) / "";display:inline-block;min-width:1.35em;text-align:center;margin-right:6px;font-weight:400}
+#card .rules{list-style:none;padding:0;display:grid;gap:5px}#ob .rules li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;margin:0}.rules li::before{margin:0;font-size:20px;line-height:1.15;text-align:center}
 button{font:inherit;font-weight:700;min-height:44px;border:0;border-radius:12px;padding:6px 18px;background:var(--sand);color:var(--ink);cursor:pointer}
 #go{background:var(--brick);color:#fff;font-size:20px;width:100%}
 #alt{width:100%;background:none;margin-top:4px;text-decoration:underline;text-underline-offset:3px}
@@ -87,13 +90,13 @@ input{font:inherit;min-height:44px;border:0;border-radius:10px;background:var(--
 <canvas id="party" aria-hidden="true"></canvas>
 <div id="over"><div id="card">
   <div id="home"><h2 id="ot"></h2><div id="ob"></div>
-    <div id="who" class="save"><label for="pname">Your name</label><input id="pname" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false">
+    <div id="who" class="save"><label for="pname" data-i="✏️">Your name</label><input id="pname" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false">
       <label for="word" class="word" hidden>That name belongs to Baia. If it's you, type your secret word.</label><input id="word" class="word" type="password" autocomplete="off" hidden><p id="whomsg" aria-live="polite" hidden></p></div><button id="go">Start</button><button id="alt" hidden></button>
-    <div id="links"><button id="tos">Top 10</button><button id="toa">Her dogs</button><button id="mute"></button></div>
-    <button id="inst" hidden>Get the app</button><p id="anon" hidden>Plays are counted anonymously.</p></div>
-  <section id="scores" hidden><div class="top"><h2>Top 10</h2><button class="back">Back</button></div><ol id="top"></ol><p id="topnote"></p></section>
-  <section id="app" hidden><div class="top"><h2>Get the app</h2><button class="back">Back</button></div><div id="steps"></div></section>
-  <section id="album" hidden><div class="top"><h2>Her dogs</h2><button class="back">Back</button></div><div id="friends"></div></section>
+    <div id="links"><button id="tos" data-i="🏆">Top 10</button><button id="toa" data-i="🐾">Her dogs</button><button id="mute"></button></div>
+    <button id="inst" data-i="📲" hidden>Get the app</button><p id="anon" hidden>Plays are counted anonymously.</p></div>
+  <section id="scores" hidden><div class="top"><h2 data-i="🏆">Top 10</h2><button class="back" data-i="⬅️">Back</button></div><ol id="top"></ol><p id="topnote"></p></section>
+  <section id="app" hidden><div class="top"><h2 data-i="📲">Get the app</h2><button class="back" data-i="⬅️">Back</button></div><div id="steps"></div></section>
+  <section id="album" hidden><div class="top"><h2 data-i="🐾">Her dogs</h2><button class="back" data-i="⬅️">Back</button></div><div id="friends"></div></section>
 </div></div>
 <script>
 {
@@ -263,7 +266,7 @@ let store=null,shared=[],readOnly=false,busy=false,pend=null;
 const COL='scores',clean=(id,d)=>({id,name:String(d.name||'Someone').slice(0,14),score:Math.max(0,Math.floor(Number(d.score)||0)),safe:Math.max(0,Math.floor(Number(d.safe)||0))});
 const ranked=()=>{const m=new Map();for(const x of[...sv.scores.map(d=>clean(d.id,d)),...shared])m.set(x.id,x);return[...m.values()].sort((a,b)=>b.score-a.score).slice(0,10)};
 function drawTop(){const L=ranked(),mine=new Set(sv.scores.map(x=>x.id)),mk=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
-  $('top').replaceChildren(...(L.length?L.map((x,i)=>{const li=document.createElement('li');if(mine.has(x.id))li.className='me';li.append(mk('b',i+1),mk('span',x.name),mk('small',x.safe+(x.safe==1?' dog':' dogs')),mk('b',x.score));return li}):[Object.assign(mk('li','No scores yet'),{className:'none'})]));
+  $('top').replaceChildren(...(L.length?L.map((x,i)=>{const li=document.createElement('li');if(mine.has(x.id))li.className='me';li.append(mk('b',['🥇','🥈','🥉'][i]||i+1),mk('span',x.name),mk('small',x.safe+(x.safe==1?' dog':' dogs')),mk('b',x.score));return li}):[Object.assign(mk('li','No scores yet'),{className:'none'})]));
   $('topnote').textContent=!store?window.claude?'Scores from this device. Sign in to Claude to see everyone\'s.':'Scores from this device.':readOnly?'You can see everyone\'s scores. Yours stay on this device until you are invited as an editor.':'Shared with everyone who plays this game.'}
 async function upload(){if(!store||readOnly||busy)return;busy=true;
   for(const x of[...sv.scores]){if(x.up||shared.length>9&&x.score<=shared[9].score)continue;
@@ -594,8 +597,10 @@ function draw(){if(!bg)return;if(mode=='won')return scene();g.setTransform(1,0,0
 function hud(){$('score').textContent=G.score;$('lost').textContent=lostN()+'/3';pets()}
 let act=null,act2=null;
 function view(v){for(const i of['home','scores','album','app'])$(i).hidden=i!=v;$('over').scrollTop=0}
-function show(t,b,btn,fn,btn2,fn2){document.body.dataset.mode=mode;town();view('home');$('ot').textContent=t;$('ob').innerHTML=b;$('go').textContent=btn;act=fn;act2=fn2;$('alt').hidden=!btn2;$('alt').textContent=btn2||'';$('over').hidden=false}
-const how=()=>'<ul><li>Swipe anywhere, or use the arrow keys.</li><li>Reach the dogs before the catchers and bring them to the green yard.</li><li>Noodles, keys and your love are there to help.</li><li>Three dogs in the vans ends the night. Hold out until sunrise and you win the night.</li></ul>';
+function show(t,b,btn,fn,btn2,fn2){document.body.dataset.mode=mode;town();view('home');$('ot').textContent=t;$('ob').innerHTML=b;$('go').textContent=btn;$('go').dataset.i=sym(btn);act=fn;act2=fn2;$('alt').hidden=!btn2;$('alt').textContent=btn2||'';$('alt').dataset.i=sym(btn2||'');$('over').hidden=false}
+const how=()=>'<ul class="rules">'+[['👆','Swipe anywhere, or use the arrow keys.'],['🐶','Reach the dogs before the catchers and bring them to the green yard.'],['🍜','Noodles make the catchers run away.'],['🔑','A key frees one dog from the vans.'],['❤️','Your love sends catchers home.'],['🚐','Three dogs in the vans ends the night.'],['🌅','Hold out until sunrise and you win!']].map(([i,t])=>'<li data-i="'+i+'">'+t+'</li>').join('')+'</ul>';
+// a symbol for the main buttons, chosen by what they say
+const sym=t=>/^Night/.test(t)?['🏰','🛁','🌳','🎡'][(parseInt(t.slice(6))-1)%4]:/^Try/.test(t)?'💪':/^Keep/.test(t)?'▶️':/^Back/.test(t)?'🏠':'⏮️';
 const IC={pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',play:'<path d="M7 4l13 8-13 8z"/>',on:'<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="#33170f" stroke-width="2" stroke-linecap="round"/>',off:'<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="#33170f" stroke-width="2" stroke-linecap="round"/>'};
 function icons(){for(const[id,i,l]of[['pause','pause','Pause'],['mute',sv.mute?'off':'on',sv.mute?'Turn sound on':'Turn sound off']]){$(id).innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[i]+'</svg>';$(id).setAttribute('aria-label',l)}}
 function menu(){mode='menu';$('over').className='';const n=sv.night;setNight(n);reset(sv.run);icons();hud();
@@ -632,8 +637,8 @@ const PIC={share:'<path d="M12 15V3M8 6.5L12 3l4 3.5M8 10H5.5v11h13V10H16"/>',ad
 const PAGE=location.origin+location.pathname,CHROME='intent://'+PAGE.replace(/^https?:\/\//,'')+'?app=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(PAGE+'?app=1')+';end';
 async function install(){const o=offer;offer=null;o.prompt();try{await o.userChoice}catch(e){}appBtn();if(!$('app').hidden)steps()}
 function steps(){const pic='<img src="icon-180.png" alt="DOGoGo icon">';
-  if(offer){$('steps').innerHTML=pic+'<button class="big">Install DOGoGo</button><p>Then open it from your home screen. It may ask for your name once more.</p>';$('steps').querySelector('.big').onclick=install;return}
-  if(INAPP&&DROID){$('steps').innerHTML=pic+'<p>This app cannot install games, but Chrome can.</p><a class="big" href="'+CHROME+'">Open in Chrome</a><p>Then tap <b>Install DOGoGo</b> there.</p><p>If nothing happens, tap <b>•••</b> at the top of this screen and choose to open the page in Chrome or your browser.</p>';return}
+  if(offer){$('steps').innerHTML=pic+'<button class="big" data-i="⬇️">Install DOGoGo</button><p>Then open it from your home screen. It may ask for your name once more.</p>';$('steps').querySelector('.big').onclick=install;return}
+  if(INAPP&&DROID){$('steps').innerHTML=pic+'<p>This app cannot install games, but Chrome can.</p><a class="big" data-i="🌐" href="'+CHROME+'">Open in Chrome</a><p>Then tap <b>Install DOGoGo</b> there.</p><p>If nothing happens, tap <b>•••</b> at the top of this screen and choose to open the page in Chrome or your browser.</p>';return}
   const L=[];if(INAPP)L.push(['web','Open this page in <b>'+(IOS?'Safari':'Chrome')+'</b> first. Look for that in the menu of the app you are in now.']);
   if(IOS)L.push(['share','Tap <b>Share</b> in the browser bar. If you do not see it, tap <b>•••</b> first.'],['add','Scroll down and tap <b>Add to Home Screen</b>.'],['ok','Tap <b>Add</b>. Done!']);
   else L.push(['dots','Tap <b>⋮</b> at the top of the browser.'],['add','Tap <b>Install app</b> or <b>Add to Home screen</b>.'],['ok','Confirm. Done!']);
