@@ -6,13 +6,13 @@
 <title>DOGoGo</title>
 <meta name="description" content="Baia knows every dog in Tbilisi. Help her bring them home before the catchers do.">
 <meta property="og:title" content="DOGoGo"><meta property="og:description" content="Baia knows every dog in Tbilisi. Help her bring them home before the catchers do."><meta property="og:image" content="https://penguyn.github.io/dogogo/icon-512.png"><meta property="og:url" content="https://penguyn.github.io/dogogo/">
-<meta name="theme-color" content="#54393f">
+<meta name="theme-color" content="#5c2a36">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DOGoGo"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+Georgian:wght@500;800&display=swap">
 <style>
-:root{color-scheme:light;--bg:#54393f;--sand:#f6e3bf;--ink:#33170f;--brick:#c24a30;--sun:#ffce4a}
+:root{color-scheme:light;--bg:#5c2a36;--sand:#f6e3bf;--ink:#33170f;--brick:#c24a30;--sun:#ffce4a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:#fff;font:500 17px/1.45 "Baloo 2","Noto Sans Georgian",system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -23,12 +23,12 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 #stage{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
 h2{font-size:24px;line-height:1.1;margin:0 0 8px;font-weight:800}
 p{margin:0 0 10px}
-.hud{display:flex;gap:22px;line-height:1.05}
+.hud{text-shadow:0 1px 4px #33170f;display:flex;gap:22px;line-height:1.05}
 .hud b{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
 .hud span{font-size:14px;white-space:nowrap}
 #board{width:min(100cqw,calc(100cqh*15/17))}
 canvas{display:block;width:100%;aspect-ratio:15/17}
-#town{position:fixed;inset:0;width:100%;height:100%;aspect-ratio:auto;z-index:-1}
+#town{position:fixed;inset:0;width:100%;height:100%;aspect-ratio:auto;z-index:-2}#dusk{position:fixed;inset:0;z-index:-1}
 #over{position:fixed;inset:0;display:grid;place-items:center;background:#33170fb3;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 #over[hidden],#card [hidden]{display:none}
 #card{background:var(--sand);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%}
@@ -63,7 +63,7 @@ input{font:inherit;min-height:44px;border:0;border-radius:10px;background:var(--
 </style>
 </head>
 <body>
-<canvas id="town" aria-hidden="true"></canvas>
+<canvas id="town" aria-hidden="true"></canvas><div id="dusk"></div>
 <main>
 <header><h1>DOGoGo</h1>
   <div class="hud"><div><b id="score">0</b><span>Score</span></div><div><b id="lost">0/3</b><span>In vans</span></div></div>
@@ -336,6 +336,7 @@ function drawBg(){bg=document.createElement('canvas');bg.width=cv.width;bg.heigh
   const flood=(x,y,n)=>{if(x<0||y<0||x>=W||y>=H||!wall(x,y)||seen[y*W+x]!=null)return;seen[y*W+x]=n;DS.forEach(([a,b])=>flood(x+a,y+b,n))};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(wall(x,y)&&seen[y*W+x]==null)flood(x,y,id++);
   const each=f=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(wall(x,y))f(x,y,seen[y*W+x])};
+  edge=[0,seen[(H-1)*W]].map(n=>n?n*2%5:0);
   river(c);
   each((x,y)=>{c.fillStyle='#33170f38';c.fillRect(x+.16,y+.16,1,1)});
   each((x,y,n)=>{if(isLM(x,y))return;const rf=ROOF[n?n*2%5:0];const dn=!wall(x,y+1),up=!wall(x,y-1),l=!wall(x-1,y),r=!wall(x+1,y),q=.14,hh=dn?.6:1;
@@ -465,7 +466,8 @@ function drawHelper(x,y,c=g,z=1.36,face=1){const live=c==g,K='#1f1b20',skin='#ee
 // the sky: deep blue, then violet, then a warm sunrise
 const SKY=[[0,18,24,82,.56],[.55,28,30,92,.46],[.82,120,54,112,.32],[1,255,160,70,.12]];
 let lamp;
-function sky(p){let i=0;while(i<2&&p>SKY[i+1][0])i++;const a=SKY[i],b=SKY[i+1],k=Math.min(1,(p-a[0])/(b[0]-a[0])),m=n=>a[n]+(b[n]-a[n])*k;g.fillStyle=`rgba(${m(1)|0},${m(2)|0},${m(3)|0},${m(4)})`;g.fillRect(0,0,W,H);
+let dusk='';
+function sky(p){let i=0;while(i<2&&p>SKY[i+1][0])i++;const a=SKY[i],b=SKY[i+1],k=Math.min(1,(p-a[0])/(b[0]-a[0])),m=n=>a[n]+(b[n]-a[n])*k;const k2=`rgba(${m(1)|0},${m(2)|0},${m(3)|0},${m(4).toFixed(3)})`;g.fillStyle=k2;if(k2!=dusk)$('dusk').style.background=dusk=k2;g.fillRect(0,0,W,H);
   if(!lamp){lamp=document.createElement('canvas');lamp.width=lamp.height=128;const c=lamp.getContext('2d'),q=c.createRadialGradient(64,64,4,64,64,64);q.addColorStop(0,'rgba(255,214,120,.75)');q.addColorStop(.4,'rgba(255,190,90,.28)');q.addColorStop(1,'rgba(255,180,80,0)');c.fillStyle=q;c.fillRect(0,0,128,128)}
   g.globalAlpha=Math.max(0,1-p*1.05);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if((x*5+y+3)%13==0&&at(x,y)!='R')g.drawImage(lamp,x-1.1,y-1.1,3.2,3.2);g.globalAlpha=1}
 function dawnBar(p){const x=3.4,w=8.2,y=16.52;rr(g,x-.12,y-.17,w+.24,.34,.17,'#33170f99');rr(g,x-.06,y-.11,Math.max(.22,(w+.12)*p),.22,.11,p>.8?'#ff9d3a':'#7f8fd8');g.fillStyle='#e9ecff';g.beginPath();g.arc(x-.55,y,.24,.5,5.2);g.quadraticCurveTo(x-.72,y-.02,x-.55+.24*Math.cos(.5),y+.24*Math.sin(.5));g.fill();sun(g,x+w+.6,y,.2);el(g,x+w*p,y,.2,.2,'#fff6ea')}
@@ -560,7 +562,7 @@ function draw(){if(!bg)return;g.setTransform(1,0,0,1,0,0);if(mode=='won'){g.scal
 function hud(){$('score').textContent=G.score;$('lost').textContent=lostN()+'/3';}
 let act=null,act2=null;
 function view(v){for(const i of['home','scores','album'])$(i).hidden=i!=v;$('over').scrollTop=0}
-function show(t,b,btn,fn,btn2,fn2){document.body.dataset.mode=mode;view('home');$('ot').textContent=t;$('ob').innerHTML=b;$('go').textContent=btn;act=fn;act2=fn2;$('alt').hidden=!btn2;$('alt').textContent=btn2||'';$('over').hidden=false}
+function show(t,b,btn,fn,btn2,fn2){document.body.dataset.mode=mode;town();view('home');$('ot').textContent=t;$('ob').innerHTML=b;$('go').textContent=btn;act=fn;act2=fn2;$('alt').hidden=!btn2;$('alt').textContent=btn2||'';$('over').hidden=false}
 const how=()=>'<ul><li>Swipe anywhere, or use the arrow keys.</li><li>Reach the dogs before the catchers and bring them to the green yard.</li><li>Noodles, keys and your love are there to help.</li><li>Three dogs in the vans ends the night. Hold out until sunrise and you win the night.</li></ul>';
 const IC={pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',play:'<path d="M7 4l13 8-13 8z"/>',on:'<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="#33170f" stroke-width="2" stroke-linecap="round"/>',off:'<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="#33170f" stroke-width="2" stroke-linecap="round"/>'};
 function icons(){for(const[id,i,l]of[['pause','pause','Pause'],['mute',sv.mute?'off':'on',sv.mute?'Turn sound on':'Turn sound off']]){$(id).innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[i]+'</svg>';$(id).setAttribute('aria-label',l)}}
@@ -568,7 +570,7 @@ function menu(){mode='menu';$('over').className='';const n=sv.night;setNight(n);
   show('DOGoGo','<p>Baia knows every dog in Tbilisi.</p>'+how(),title(n),()=>begin(n,true),n?'Start from night 1':'',()=>begin(0))}
 function sound(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}}
 function begin(n,go){saveScore();if(!go)bank();sound();$('over').className='';setNight(n);reset(go&&sv.run);mstep=0;hud();resume();say('Hold out until sunrise!')}
-function resume(){sound();mode='play';document.body.dataset.mode=mode;tp=null;$('over').hidden=true;icons();document.activeElement.blur()}
+function resume(){sound();mode='play';document.body.dataset.mode=mode;town();tp=null;$('over').hidden=true;icons();document.activeElement.blur()}
 function pause(){if(mode!='play')return;mode='pause';icons();show('Paused','<p><b>Score '+G.score+'</b>, '+lostN()+' of 3 in the vans</p>','Keep going',resume,'Back to start',menu)}
 $('go').onclick=()=>act&&act();$('alt').onclick=()=>act2&&act2();$('pause').onclick=pause;$('tos').onclick=()=>{view('scores');refresh()};$('toa').onclick=()=>view('album');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>view('home'));
 $('mute').onclick=()=>{sv.mute=!sv.mute;icons();save()};
@@ -585,18 +587,15 @@ addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>
 $('friends').innerHTML=DOGS.map((d,i)=>`<div><canvas width="280" height="200" id="dp${i}"></canvas><b>${d.n}</b><small id="fk${i}"></small></div>`).join('');
 DOGS.forEach((d,i)=>{const c=$('dp'+i).getContext('2d');c.scale(280,280);drawDog(.48,.47,.69,{f:i,face:1},{quiet:true},c);});
 function friendCounts(){DOGS.forEach((d,i)=>{const k=sv.saved[d.id]||0;$('fk'+i).textContent=k?'Saved '+k+'×':'Not saved yet'})}
-// quiet rows of little houses around the map: close tones, no bright colours, so the eye stays on the streets
-function town(){const t=$('town'),w=innerWidth,h=innerHeight,q=Math.min(2,devicePixelRatio||1);t.width=w*q;t.height=h*q;const c=t.getContext('2d');c.scale(q,q);
-  let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,F=['#5f434a','#64474b','#5b4149','#674a4c'],P=['#4d343c','#523840','#4a323b'];
-  c.fillStyle='#54393f';c.fillRect(0,0,w,h);
-  for(let y=30;y<h+60;y+=44)for(let x=-rnd()*40;x<w;){const a=34+rnd()*22,b=24+rnd()*12,f=y-b,flat=rnd()<.25;
-    box(c,x,f,a,60,F[rnd()*4|0]);c.fillStyle=P[rnd()*3|0];c.beginPath();
-    if(flat){c.rect(x-2,f-5,a+4,6)}else{c.moveTo(x-3,f+1);c.lineTo(x+a*.5,f-12-rnd()*5);c.lineTo(x+a+3,f+1)}c.fill();
-    for(let i=0,n=a>44?3:2;i<n;i++)rr(c,x+a*(i+.5)/n-3,f+8,6,8,[3,3,0,0],rnd()<.14?'#8a6652':'#4f363e');
-    x+=a+1+rnd()*5}}
+// the roofs that frame the map carry on to the edges of the screen, tile for tile
+let edge=[0,0];
+function town(){const t=$('town'),b=cv.getBoundingClientRect(),u=b.width/W;if(!u)return;const w=innerWidth,h=innerHeight,q=Math.min(2,devicePixelRatio||1);t.width=w*q;t.height=h*q;const c=t.getContext('2d');c.scale(q,q);c.translate(b.left,b.top);c.scale(u,u);c.lineWidth=.045;
+  const x0=Math.floor(-b.left/u),x1=Math.ceil((w-b.left)/u),y1=Math.ceil((h-b.top)/u);
+  for(let y=Math.floor(-b.top/u);y<y1;y++){const f=ROOF[y<8?edge[0]:edge[1]];box(c,x0,y,x1-x0,1.02,f[0]);c.strokeStyle=f[1];
+    for(let i=0;i<5;i++){c.beginPath();for(let x=x0*4;x<x1*4;x++){c.moveTo(x/4,y+.1+i*.2);c.arc(x/4+.125,y+.1+i*.2,.125,Math.PI,0,true)}c.stroke()}}}
 addEventListener('resize',town);
-function size(){const w=Math.round(Math.min(1800,cv.clientWidth*Math.min(2.5,devicePixelRatio||1)));if(!w)return;S=w/W;cv.width=w;cv.height=Math.round(S*H);drawBg();draw()}
-town();setNight(sv.night);reset(sv.run);drawTop();friendCounts();icons();menu();hud();
+function size(){const w=Math.round(Math.min(1800,cv.clientWidth*Math.min(2.5,devicePixelRatio||1)));if(!w)return;S=w/W;cv.width=w;cv.height=Math.round(S*H);drawBg();town();draw()}
+setNight(sv.night);reset(sv.run);drawTop();friendCounts();icons();menu();hud();
 const ro=new ResizeObserver(size);ro.observe(cv);
 let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(mode=='play'){step(dt);hud()}else if(mode=='menu'||mode=='won')clock+=dt;draw();requestAnimationFrame(loop)};requestAnimationFrame(loop);
 }
