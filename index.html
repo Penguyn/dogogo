@@ -217,7 +217,10 @@ function step(dt){
   // vans
   if(G.power>0)for(const v of G.vans)if(v.dogs.length&&dist([v.x,8],hp)<1.4){const n=v.dogs.length;v.dogs.forEach(d=>join(d,v.x?13:1,8));v.dogs=[];add(300*n);pop(v.x?12.5:1.5,7.4,'Van opened! +'+300*n,'#ffce4a');G.shake=.4;beep(120,60,.3,'sawtooth',.1)}
   // yard
-  if(at(h.x,h.y)=='Y'&&G.pack.length){const n=G.pack.length;let s=0;G.pack.forEach((d,j)=>{s+=100*(j+1)*(d.f==null?1:2);if(d.f!=null){const k=DOGS[d.f].id;sv.saved[k]=(sv.saved[k]||0)+1;G.home.push(d.f)}G.yard.push(d)});G.yard=G.yard.slice(-5);G.pack=[];G.safe+=n;G.tonight+=n;sv.total+=n;add(s);pop(7,7.6,n+(n>1?' dogs':' dog')+' safe! +'+s,'#ffce4a');[523,659,784].forEach((f,j)=>beep(f,f,.14,'triangle',.08,j*.09));save();friendCounts()}
+  if(at(h.x,h.y)=='Y'&&G.pack.length){const n=G.pack.length;let s=0;G.pack.forEach((d,j)=>{s+=100*(j+1)*(d.f==null?1:2);if(d.f!=null){const k=DOGS[d.f].id;sv.saved[k]=(sv.saved[k]||0)+1;G.home.push(d.f)}G.yard.push(d)});G.yard=G.yard.slice(-5);G.pack=[];G.safe+=n;G.tonight+=n;sv.total+=n;add(s);pop(7,7.6,n+(n>1?' dogs':' dog')+' safe! +'+s,'#ffce4a');[523,659,784].forEach((f,j)=>beep(f,f,.14,'triangle',.08,j*.09));
+    // every one of her dogs home in one night
+    if(!G.full&&new Set(G.home).size>=DOGS.length){G.full=clock;add(2000);say('All 13 are home! +2000');G.noteT=4;pop(7,6.5,'All 13 home! +2000','#ffce4a');[523,659,784,1047,784,1047,1319].forEach((f,j)=>beep(f,f,.16,'triangle',.09,.3+j*.11));for(let j=0;j<9;j++)setTimeout(()=>bark(.6+R()*.9),1100+j*150)}
+    save();friendCounts()}
   const N=lvl();if(N>G.seen){G.seen=N;if(G.men.length<maxMen()){addMan();G.menT=16;say('One more catcher')}else say('The catchers are faster')}
   // catchers
   for(const m of G.men){m.imm=Math.max(0,m.imm-dt);if(m.stun>0){m.stun-=dt;continue}
@@ -649,8 +652,9 @@ function town(){const t=$('town'),b=cv.getBoundingClientRect(),u=b.width/W;if(!u
   bed={b,u,q,w,h};pets()}
 // a dog that reached the yard tonight takes its place; nothing here moves, so the eye stays on the streets
 let beds=[],bed=null,petKey='';
-function pets(){if(!bed||!G)return;const k=[...new Set(G.home)].sort().join()+'|'+beds.length;if(k==petKey)return;petKey=k;const p=$('pets'),c=p.getContext('2d'),{b,u,q,w,h}=bed;p.width=w*q;p.height=h*q;c.scale(q,q);c.translate(b.left,b.top);c.scale(u,u);
-  if(beds.length)for(const i of new Set(G.home))drawDog(beds[i][0],beds[i][1],beds[i][2]/Math.sqrt(DOGS[i].z||1),{f:i,s:i,face:i%2?-1:1},{quiet:true},c)}
+function pets(){if(!bed||!G)return;const k=[...new Set(G.home)].sort().join()+'|'+beds.length,t=G.full?clock-G.full:9,joy=t<4&&!calm;if(k==petKey&&!joy)return;petKey=joy?'':k;const p=$('pets'),c=p.getContext('2d'),{b,u,q,w,h}=bed;p.width=w*q;p.height=h*q;c.scale(q,q);c.translate(b.left,b.top);c.scale(u,u);
+  if(beds.length)for(const i of new Set(G.home))drawDog(beds[i][0],beds[i][1]-(joy?Math.abs(Math.sin(t*7+i*1.3))*.45*Math.min(1,4-t)*beds[i][2]:0),beds[i][2]/Math.sqrt(DOGS[i].z||1),{f:i,s:i,face:i%2?-1:1},{quiet:true},c);
+  if(joy&&beds.length)for(let i=0;i<9;i++){const a=(t*.6+i*.37)%1;c.globalAlpha=(1-a)*Math.min(1,4-t);heart(c,1.6+i*1.5+Math.sin(a*6+i)*.25,beds[0][1]+1.6-a*2.6,.2);c.globalAlpha=1}}
 addEventListener('resize',()=>{if(mode=='menu'&&document.activeElement.tagName!='INPUT'&&upright()!=(H>17))menu();town()});
 function size(){const w=Math.round(Math.min(1800,cv.clientWidth*Math.min(2.5,devicePixelRatio||1)));if(!w)return;S=w/W;cv.width=w;cv.height=Math.round(S*H);drawBg();town();draw()}
 setNight(sv.night);reset(sv.run);drawTop();friendCounts();icons();menu();hud();
