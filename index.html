@@ -87,6 +87,14 @@ input{font:inherit;min-height:44px;border:0;border-radius:10px;background:var(--
 @media(min-aspect-ratio:5/4){header{position:absolute;inset:0;align-items:flex-start;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));pointer-events:none}#pause{pointer-events:auto}.hud{flex:none;flex-direction:column;align-items:flex-start;gap:12px}#say{flex:none;margin:0;text-align:left;width:min(170px,calc((100vw - 100vh*15/17)/2 - 34px))}
   #over.won{justify-items:start;align-items:center}#over.won #card{max-width:min(320px,34vw)}}
 @media(max-height:480px){#card{padding:14px;max-width:560px}#ob li{margin-bottom:0}#ob p{margin-bottom:6px}#over.won #card{padding:12px}#over.won h2{font-size:19px}}
+/* soft touch: everything here is skipped for people who ask their phone for less motion */
+@media(prefers-reduced-motion:no-preference){
+#over{transition:opacity .22s ease,display .22s allow-discrete}#over[hidden]{opacity:0;pointer-events:none}#over[hidden] #card{opacity:0}#card{transition:opacity .1s}
+@starting-style{#over{opacity:0}}
+#party{animation:appear .6s ease}@keyframes appear{from{opacity:0}}
+button{transition:background-color .2s,box-shadow .2s,transform .12s}button:active{transform:scale(.97)}#lang svg{transition:opacity .2s}
+#span::before{transition:transform .26s cubic-bezier(.3,.8,.3,1)}}
+#span{position:relative}#span::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);border-radius:12px;background:#fff}#span:has([data-s=all][aria-pressed=true])::before{transform:translateX(calc(100% + 4px))}#span button{position:relative}#span [aria-pressed=true]{background:none}
 </style>
 </head>
 <body>
@@ -655,8 +663,17 @@ function draw(){if(!bg)return;if(mode=='won')return scene();g.setTransform(1,0,0
 // ---- page
 function hud(){$('score').textContent=G.score;$('lost').textContent=lostN()+'/3';pets()}
 let act=null,act2=null;
-function view(v){for(const i of['home','scores','album','app','mycard'])$(i).hidden=i!=v;$('over').scrollTop=0}
-function show(t,b,btn,fn,btn2,fn2){document.body.dataset.mode=mode;town();view('home');$('ot').textContent=t;$('ob').innerHTML=b;$('go').textContent=btn;$('go').dataset.i=sym();act=fn;act2=fn2;$('alt').hidden=!btn2;$('alt').textContent=btn2||'';$('alt').dataset.i=mode=='pause'?'🏠':'⏮️';cardBtn();$('over').hidden=false}
+// ---- soft touch: the change itself is instant; the card then glides to its new height while the new content fades in
+const EASE='cubic-bezier(.3,.7,.3,1)';let glide=null,due=true; // nothing glides while the page is still opening
+const fadeIn=(e,ms=240,y=6)=>calm||!e.animate||e.animate([{opacity:0,transform:`translateY(${y}px)`},{opacity:1,transform:'none'}],{duration:ms,easing:'ease-out'});
+function soften(){const k=$('card');if(calm||due||$('over').hidden||!k.animate)return;due=true;const h=k.offsetHeight;
+  queueMicrotask(()=>{due=false;if(glide)glide.cancel();glide=null;if($('over').hidden)return;const e=[...k.children].find(x=>!x.hidden),n=k.offsetHeight;if(e)fadeIn(e);
+    if(h&&Math.abs(n-h)>1){k.style.overflow='hidden';const g=glide=k.animate([{height:h+'px'},{height:n+'px'}],{duration:260,easing:EASE});g.onfinish=()=>{if(glide==g){glide=null;k.style.overflow=''}}}else k.style.overflow=''})}
+// the words fade out, change, and fade back in
+let turning=false;function turn(fn){const e=$('home');if(calm||!e.animate)return fn();if(turning)return;turning=true;const a=e.animate([{opacity:1},{opacity:0}],{duration:130,easing:'ease-in',fill:'forwards'});
+  setTimeout(()=>{turning=false;soften();try{fn()}finally{a.cancel()}},130)}
+function view(v){if($(v).hidden)soften();for(const i of['home','scores','album','app','mycard'])$(i).hidden=i!=v;$('over').scrollTop=0}
+function show(t,b,btn,fn,btn2,fn2){soften();document.body.dataset.mode=mode;town();view('home');$('ot').textContent=t;$('ob').innerHTML=b;$('go').textContent=btn;$('go').dataset.i=sym();act=fn;act2=fn2;$('alt').hidden=!btn2;$('alt').textContent=btn2||'';$('alt').dataset.i=mode=='pause'?'🏠':'⏮️';cardBtn();$('over').hidden=false}
 const how=()=>'<ul class="rules">'+[['👆','Swipe anywhere, or use the arrow keys.'],['🐶','Reach the dogs before the catchers and bring them to the green yard.'],['🍜','Noodles make the catchers run away.'],['🔑','A key frees one dog from the vans.'],['❤️','Your love sends catchers home.'],['🚐','Three dogs in the vans ends the night.'],['🌅','Hold out until sunrise and you win!']].map(([i,t])=>'<li data-i="'+i+'">'+tr(t)+'</li>').join('')+'</ul>';
 // a symbol for the main buttons, chosen by what they say
 const sym=()=>mode=='over'?'💪':mode=='pause'?'▶️':['🏰','🛁','🌳','🎡'][sv.night%4];
@@ -684,7 +701,7 @@ function sound(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.re
 function begin(n,go){saveScore();if(!go)bank();sound();$('over').className='';setNight(n);reset(go&&sv.run);mstep=0;hud();resume();say(tr('Hold out until sunrise!'));countPlay()}
 function resume(){sound();mode='play';document.body.dataset.mode=mode;town();tp=null;$('over').hidden=true;icons();document.activeElement.blur()}
 function pause(){if(mode!='play')return;mode='pause';icons();show(tr('Paused'),'<p><b>'+tr('Score')+' '+G.score+'</b>, '+tr('{0} of 3 in the vans',lostN())+'</p>',tr('Keep going'),resume,tr('Back to start'),menu)}
-$('go').onclick=()=>act&&act();$('alt').onclick=()=>act2&&act2();$('pause').onclick=pause;$('tos').onclick=()=>{span='week';drawTop();view('scores');refresh()};document.querySelectorAll('#span button').forEach(b=>b.onclick=()=>{span=b.dataset.s;drawTop()});$('toa').onclick=()=>view('album');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>view('home'));
+$('go').onclick=()=>act&&act();$('alt').onclick=()=>act2&&act2();$('pause').onclick=pause;$('tos').onclick=()=>{span='week';drawTop();view('scores');refresh()};document.querySelectorAll('#span button').forEach(b=>b.onclick=()=>{if(span==b.dataset.s)return;span=b.dataset.s;drawTop();fadeIn($('top'))});$('toa').onclick=()=>view('album');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>view('home'));
 // ---- player cards: nickname, favourite dog, 4-digit code. The phone keeps a pass, never the code
 const dogPic=(c,i)=>{const k=c.getContext('2d');k.setTransform(c.width,0,0,c.width,0,0);k.clearRect(0,0,1,1);drawDog(.48,.47,.69,{f:i,face:1},{quiet:true},k)};
 const rpc=async(f,b)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const x=await cloud('rpc/'+f,{method:'POST',body:JSON.stringify(b),signal:c.signal});if(!x.ok)return{error:'offline'};const y=await x.text();return y?JSON.parse(y):{}}catch(e){return{error:'offline'}}finally{clearTimeout(t)}};
@@ -719,7 +736,7 @@ let sending=false;$('cgo').onclick=async()=>{if(sending)return;const n=plain($('
   sv.card={pass:c.pass,name:c.name,dog:c.dog,joined:c.joined};sv.req=null;if(!log)sv.sent={};known[c.name.toLowerCase()]=true;retag(c.name);absorb(c,{});if(!(sv.run&&sv.run.score))sv.night=Math.max(sv.night,c.night);save();
   document.activeElement.blur();if(mode=='menu')menu();cdog=dogNo(c.dog);cmode='show';drawCard();view('mycard');$('mycard').scrollTop=0;const e=$('cdogs').children[cdog];$('cdogs').scrollLeft=e.offsetLeft-$('cdogs').offsetLeft-$('cdogs').clientWidth/2+44;cMsg(log?tr('Welcome back, {0}!',c.name):tr('Your card is saved. Remember your code: {0}',k));sync().then(()=>{upload();refresh()})};
 $('ccode').oninput=()=>$('ccode').value=$('ccode').value.replace(/\D/g,'');$('ccode').onkeydown=e=>{if(e.key=='Enter')$('cgo').click()};$('cname').onkeydown=e=>{if(e.key=='Enter')$('ccode').focus()};
-$('calt').onclick=()=>{cmode=cmode=='login'?'new':'login';cMsg('');drawCard()};
+$('calt').onclick=()=>{cmode=cmode=='login'?'new':'login';cMsg('');soften();drawCard()};
 // signing out leaves the progress on the card and starts this phone clean
 $('cout').onclick=async()=>{if(sending)return;if(sv.run&&sv.run.score)bank();sending=true;cMsg('…');let ok=false;for(let i=0;i<20&&syncing;i++)await new Promise(z=>setTimeout(z,200));if(sv.card)ok=await sync();sending=false;if(sv.card&&!ok)return cMsg(tr(CERR.offline));
   if(sv.card)rpc('card_logout',{p_pass:sv.card.pass});Object.assign(sv,{card:null,sent:{},req:null,saved:{},total:0,best:0,night:0,run:null,player:'',word:''});sv.scores=sv.scores.filter(x=>!x.up);save();friendCounts();mode=='menu'||menu();menu();openCard('login','')};
@@ -729,7 +746,7 @@ const castBtn=()=>{document.querySelectorAll('.cast').forEach(e=>e.setAttribute(
 document.querySelectorAll('.cast button').forEach(b=>{const c=b.firstChild.getContext('2d');c.scale(144,144);b.dataset.c=='baiho'?drawHer(.5,.77,false,1,c,1.12):drawHelper(.5,.77,c,1.12);b.onclick=()=>{sv.char=b.dataset.c;save();castBtn()}});
 // ---- language switch
 function setLang(l){sv.lang=l;save();document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>{e.dataset.t=e.dataset.t||e.textContent;e.textContent=tr(e.dataset.t)});document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==l));friendCounts();drawTop();icons();castBtn()}
-document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);const v=$('pname').value;menu();$('pname').value=v});
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{const l=b.dataset.l;if(l==sv.lang||turning)return;document.querySelectorAll('#lang button').forEach(o=>o.setAttribute('aria-pressed',o==b));turn(()=>{setLang(l);if(mode!='menu')return;const v=$('pname').value;menu();$('pname').value=v})});
 $('mute').onclick=()=>{sv.mute=!sv.mute;icons();save()};
 // ---- home screen app: Android and computers can install with one tap; iPhones only allow it by hand, so show how
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,DROID=/Android/.test(UA),INAPP=/FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|; wv\)/.test(UA);
@@ -784,7 +801,7 @@ function pets(){if(!bed||!G)return;const k=[...new Set(G.home)].sort().join()+'|
   if(joy&&beds.length)for(let i=0;i<9;i++){const a=(t*.6+i*.37)%1;c.globalAlpha=(1-a)*Math.min(1,4-t);heart(c,1.6+i*1.5+Math.sin(a*6+i)*.25,beds[0][1]+1.6-a*2.6,.2);c.globalAlpha=1}}
 addEventListener('resize',()=>{if(mode=='menu'&&document.activeElement.tagName!='INPUT'&&upright()!=(H>17))menu();town()});
 function size(){const w=Math.round(Math.min(1800,cv.clientWidth*Math.min(2.5,devicePixelRatio||1)));if(!w)return;S=w/W;cv.width=w;cv.height=Math.round(S*H);drawBg();town();draw()}
-setNight(sv.night);reset(sv.run);setLang(sv.lang);menu();hud();
+setNight(sv.night);reset(sv.run);setLang(sv.lang);menu();hud();due=false;
 const ro=new ResizeObserver(size);ro.observe(cv);
 let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(mode=='play'){step(dt);hud()}else if(mode=='menu'||mode=='won')clock+=dt;draw();requestAnimationFrame(loop)};requestAnimationFrame(loop);
 }
