@@ -52,7 +52,7 @@ button{font:inherit;font-weight:700;min-height:44px;border:0;border-radius:12px;
 #cgo{width:100%;background:var(--brick);color:#fff;font-size:19px}#calt,#cout{width:100%;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:500}
 #cshow .id{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;background:#fff;border-radius:16px;padding:10px;margin-bottom:10px}#cshow .id canvas{width:120px;height:86px;border-radius:11px;background:#8fcfc6}#cshow .id b{font-size:23px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
 #cshow dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:0 0 12px;padding:10px 14px;background:#fff;border-radius:14px}#cshow dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
-#card .back{white-space:nowrap;flex:none}:lang(ka) #links button{font-size:14px;padding-left:4px;padding-right:4px;white-space:nowrap}:lang(ka) .top h2{font-size:20px}:lang(ka) #say{font-size:14px}:lang(ka) .hud{gap:14px}:lang(ka) .hud span{font-size:12px}#top li:has(>:nth-child(4)){grid-template-columns:26px minmax(0,1fr) auto;row-gap:0}#top li>:nth-child(1):not(:last-child),#top li>:nth-child(4){grid-row:1/3}#top li>:nth-child(2){grid-row:1;grid-column:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#top li>:nth-child(3){grid-row:2;grid-column:2}#top li>:nth-child(4){grid-column:3}#top span canvas{display:inline-block;width:38px;height:27px;vertical-align:-7px;margin:-3px 5px -1px -4px}
+#card .back{white-space:nowrap;flex:none}:lang(ka) #links button{font-size:14px;padding-left:4px;padding-right:4px;white-space:nowrap}:lang(ka) .top h2{font-size:20px}:lang(ka) #ob{font-size:15px;line-height:1.3}:lang(ka) #go{font-size:17px}:lang(ka) #say{font-size:14px}:lang(ka) .hud{gap:14px}:lang(ka) .hud span{font-size:12px}#top li:has(>:nth-child(4)){grid-template-columns:26px minmax(0,1fr) auto;row-gap:0}#top li>:nth-child(1):not(:last-child),#top li>:nth-child(4){grid-row:1/3}#top li>:nth-child(2){grid-row:1;grid-column:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#top li>:nth-child(3){grid-row:2;grid-column:2}#top li>:nth-child(4){grid-column:3}#top span canvas{display:inline-block;width:38px;height:27px;vertical-align:-7px;margin:-3px 5px -1px -4px}
 #anon{margin:10px 0 0;font-size:13px;text-align:center;opacity:.75}body:not([data-mode=menu]) #anon{display:none}
 #links{display:flex;gap:8px;margin-top:10px}#links button{flex:1;padding:6px 8px;background:#fff}#links #mute{flex:0 0 48px;padding:0;display:grid;place-items:center}
 /* lists scroll inside the card, so nothing can slide out above their title bar */
@@ -98,7 +98,7 @@ input{font:inherit;min-height:44px;border:0;border-radius:10px;background:var(--
 </main>
 <canvas id="party" aria-hidden="true"></canvas>
 <div id="over"><div id="card">
-  <div id="home"><div id="lang"><button data-l="ka" lang="ka">ქართული</button><button data-l="en" lang="en">English</button></div><h2 id="ot"></h2><div id="ob"></div>
+  <div id="home"><div id="lang"><button data-l="ka" lang="ka">ᲥᲐᲠᲗᲣᲚᲘ</button><button data-l="en" lang="en">English</button></div><h2 id="ot"></h2><div id="ob"></div>
     <button id="chip" hidden><canvas width="210" height="150"></canvas><span><b></b><small></small></span></button><div id="who" class="save"><label for="pname" data-i="✏️" data-t>Your name</label><input id="pname" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false">
       <label for="word" class="word" hidden data-t>That name belongs to Baia. If it's you, type your secret word.</label><input id="word" class="word" type="password" autocomplete="off" hidden><p id="whomsg" aria-live="polite" hidden></p></div><button id="go">Start</button><button id="alt" hidden></button>
     <div id="links"><button id="tos" data-i="🏆" data-t>Top 10</button><button id="toa" data-i="🐾" data-t>Her dogs</button><button id="mute"></button></div>
@@ -160,7 +160,10 @@ const KA={
 'Player card':'მოთამაშის ბარათი','Make your player card':'შექმენი შენი ბარათი','Save your progress':'შეინახე შენი პროგრესი','Keep your name, your dogs and your nights on any phone. No email needed.':'შენი სახელი, ძაღლები და ღამეები ნებისმიერ ტელეფონზე შეგინარჩუნდება. ელფოსტა საჭირო არ არის.','Nickname':'მეტსახელი','Favourite dog':'საყვარელი ძაღლი','4-digit code':'4-ნიშნა კოდი','Save my card':'ბარათის შენახვა','I already have a card':'უკვე მაქვს ბარათი','Make a new card':'ახალი ბარათის შექმნა','Log in':'შესვლა','Type your nickname and your code.':'ჩაწერე მეტსახელი და კოდი.','The code must be 4 digits.':'კოდი 4 ციფრი უნდა იყოს.','Your card is saved. Remember your code: {0}':'ბარათი შენახულია. დაიმახსოვრე კოდი: {0}','Welcome back, {0}!':'კარგია, რომ დაბრუნდი, {0}!','That nickname or code is not right.':'მეტსახელი ან კოდი არასწორია.','Too many wrong codes. Try again later.':'ბევრი არასწორი კოდი იყო. სცადე მოგვიანებით.','No connection just now. Try again.':'ახლა კავშირი არ არის. სცადე თავიდან.','That name already has a player card. If it is yours, log in. Otherwise pick another name.':'ამ სახელს უკვე აქვს ბარათი. თუ შენია, შედი. თუ არა, სხვა სახელი აირჩიე.','That name belongs to Baia. Start a night with it first and type the secret word.':'ეს სახელი ბაიასია. ჯერ ამ სახელით დაიწყე ღამე და ჩაწერე საიდუმლო სიტყვა.','Tap a dog to change your picture.':'სურათის შესაცვლელად ძაღლს დააჭირე.','Use a different card':'სხვა ბარათით შესვლა','Best score':'რეკორდი','Dogs saved':'გადარჩენილი ძაღლები','Night reached':'მიღწეული ღამე','Playing since':'თამაშობს ამ დღიდან','Best {0}, {1} saved':'რეკორდი {0}, {1}'
 };
 if(!sv.lang)sv.lang=/^ka/.test(navigator.language||'')?'ka':'en';
-const tr=(t,...a)=>{let x=sv.lang=='ka'&&KA[t]||t;a.forEach((v,i)=>x=x.split('{'+i+'}').join(v));return x};
+// Georgian is shown in Mtavruli capitals; what players type is stored unchanged
+const caps=t=>sv.lang=='ka'?String(t).replace(/[ა-ჺჽ-ჿ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xBC0)):String(t);
+const plain=t=>t.replace(/[Ა-ᲺᲽ-Ჿ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xBC0));
+const tr=(t,...a)=>{let x=sv.lang=='ka'&&KA[t]||t;a.forEach((v,i)=>x=x.split('{'+i+'}').join(v));return caps(x)};
 const nDogs=n=>tr(n==1?'1 dog':'{0} dogs',n);
 const helpName=()=>tr('My love');
 // ---- sound
@@ -297,7 +300,7 @@ const CLOUD={url:'https://hgvjhxxiysluaxtctjxu.supabase.co',key:'sb_publishable_
 let cardsOn=false,store=null,shared=[],readOnly=false,busy=false,pend=null;
 const COL='scores',clean=(id,d)=>({id,name:String(d.name||'Someone').slice(0,14),score:Math.max(0,Math.floor(Number(d.score)||0)),safe:Math.max(0,Math.floor(Number(d.safe)||0)),dog:d.dog});
 const ranked=()=>{const m=new Map();for(const x of[...sv.scores.map(d=>clean(d.id,d)),...shared])m.set(x.id,x);return[...m.values()].sort((a,b)=>b.score-a.score).slice(0,10)};
-const nameCell=(x,mk)=>{const e=mk('span',x.name),i=DOGS.findIndex(d=>d.id==x.dog);if(i>=0){const c=document.createElement('canvas');c.width=114;c.height=81;dogPic(c,i);e.prepend(c)}return e};
+const nameCell=(x,mk)=>{const e=mk('span',caps(x.name)),i=DOGS.findIndex(d=>d.id==x.dog);if(i>=0){const c=document.createElement('canvas');c.width=114;c.height=81;dogPic(c,i);e.prepend(c)}return e};
 function drawTop(){const L=ranked(),mine=new Set(sv.scores.map(x=>x.id)),mk=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
   $('top').replaceChildren(...(L.length?L.map((x,i)=>{const li=document.createElement('li');if(mine.has(x.id))li.className='me';li.append(mk('b',['🥇','🥈','🥉'][i]||i+1),nameCell(x,mk),mk('small',nDogs(x.safe)),mk('b',x.score));return li}):[Object.assign(mk('li',tr('No scores yet')),{className:'none'})]));
   $('topnote').textContent=!store?window.claude?'Scores from this device. Sign in to Claude to see everyone\'s.':tr('Scores from this device.'):readOnly?'You can see everyone\'s scores. Yours stay on this device until you are invited as an editor.':tr('Shared with everyone who plays this game.')}
@@ -445,7 +448,7 @@ function drawDog(x,y,z0,d,o={},c=g){const L=look(d),z=z0*(L.z||1),k=L.c,dk=shade
   if(L.tag)rr(c,.1,-.16,.07,.09,.02,'#ffce4a');
   c.restore();
   if(d.f!=null&&!o.quiet&&nm(d))label(nm(d),x,y-z0*.56*Math.max(1,L.z||1),'#ffce4a')}
-function label(t,x,y,f,s=.34){g.font=`800 ${s}px "Baloo 2","Noto Sans Georgian",sans-serif`;g.textAlign='center';const w=g.measureText(t).width/2;x=Math.max(w+.1,Math.min(W-w-.1,x));g.lineJoin='round';g.lineWidth=.12;g.strokeStyle='#33170f';g.strokeText(t,x,y);g.fillStyle=f;g.fillText(t,x,y)}
+function label(t,x,y,f,s=.34){t=caps(t);g.font=`800 ${s}px "Baloo 2","Noto Sans Georgian",sans-serif`;g.textAlign='center';const w=g.measureText(t).width/2;x=Math.max(w+.1,Math.min(W-w-.1,x));g.lineJoin='round';g.lineWidth=.12;g.strokeStyle='#33170f';g.strokeText(t,x,y);g.fillStyle=f;g.fillText(t,x,y)}
 function legs(c,run,colr){const s=run&&!calm?Math.sin(clock*14)*.09:0;c.strokeStyle=colr;c.lineWidth=.12;c.lineCap='round';for(const[a,q]of[[-.08,s],[.08,-s]]){c.beginPath();c.moveTo(a,.15);c.lineTo(a+q,.37);c.stroke()}}
 function drawHer(x,y,run,face,c=g,z=1.28){const live=c==g,K='#26222a',skin='#f3c6a2',line=(w,k,...q)=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)c.lineTo(q[i],q[i+1]);c.stroke()};
   c.save();c.translate(x,y-.1);if(live&&G.shield&&!calm&&Math.sin(clock*30)>.3)c.globalAlpha=.5;c.scale(z*face,z);c.lineCap=c.lineJoin='round';
@@ -644,7 +647,7 @@ const whoMsg=t=>{$('whomsg').textContent=t;$('whomsg').hidden=!t},askWord=b=>doc
 const LIKE='бваиыіяхнһоβαιοბაიჰხო1!|4@80yı',LATIN='bbaiiiahhhobaiobaihhoiiiaaboii';
 const hers=n=>/baia|baiho/.test([...n.normalize('NFKD').toLowerCase()].map(c=>{const i=LIKE.indexOf(c);return i<0?c:LATIN[i]}).join('').replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1'));
 let asking=false;
-async function named(go){sound();if(asking)return;if(sv.card)return go();const v=$('pname').value.trim();if(!v){whoMsg(tr('Type your name first.'));return $('pname').focus()}
+async function named(go){sound();if(asking)return;if(sv.card)return go();const v=plain($('pname').value.trim());if(!v){whoMsg(tr('Type your name first.'));return $('pname').focus()}
   if(CLOUD.url&&hers(v)&&!sv.word){const w=$('word').value.trim();if(!$('word').hidden&&!w)return $('word').focus();
     asking=true;let ok;try{const x=await cloud('rpc/check_word',{method:'POST',body:JSON.stringify({p_word:w})});ok=x.ok?await x.json():x.status==404?'open':null}catch(e){ok=null}asking=false;
     if(!ok&&$('word').hidden){askWord(true);whoMsg('');return $('word').focus()}
@@ -675,18 +678,18 @@ let syncing=false;async function sync(){if(!sv.card||syncing||!CLOUD.url)return 
   if(sv.card.set==set)delete sv.card.set;sv.req=null;absorb(c,q.add);return true}
 let cmode='new',cdog=0;
 function cardBtn(){const c=sv.card;document.body.classList.toggle('carded',!!c);$('toc').hidden=!cardsOn||!!c;$('toc').textContent=tr(mode=='menu'?'Make your player card':'Save your progress');$('chip').hidden=!c;
-  if(c){const e=$('chip');dogPic(e.querySelector('canvas'),dogNo(c.dog));e.querySelector('b').textContent=c.name;e.querySelector('small').textContent=tr('Best {0}, {1} saved',sv.best,nDogs(sv.total))}if(!$('mycard').hidden)drawCard()}
+  if(c){const e=$('chip');dogPic(e.querySelector('canvas'),dogNo(c.dog));e.querySelector('b').textContent=caps(c.name);e.querySelector('small').textContent=tr('Best {0}, {1} saved',sv.best,nDogs(sv.total))}if(!$('mycard').hidden)drawCard()}
 const dogNo=id=>Math.max(0,DOGS.findIndex(d=>d.id==id)),cMsg=t=>$('cmsg').textContent=t;
 function openCard(m,name,keep){cmode=sv.card?'show':m;cdog=sv.card?dogNo(sv.card.dog):cdog;$('cname').value=name??$('pname').value.trim();$('ccode').value='';cMsg(keep?$('whomsg').textContent:'');drawCard();view('mycard');$('mycard').scrollTop=0;const e=$('cdogs').children[cdog];$('cdogs').scrollLeft=e.offsetLeft-$('cdogs').offsetLeft-$('cdogs').clientWidth/2+44}
 function drawCard(){const show=cmode=='show',log=cmode=='login';$('cshow').hidden=!show;$('cform').hidden=show;$('cpick').hidden=log;$('cgo').hidden=$('calt').hidden=show;$('cout').hidden=!show;
   $('cintro').textContent=tr(log?'Type your nickname and your code.':'Keep your name, your dogs and your nights on any phone. No email needed.');$('cdl').textContent=tr(show?'Tap a dog to change your picture.':'Favourite dog');
   $('cgo').textContent=tr(log?'Log in':'Save my card');$('calt').textContent=tr(log?'Make a new card':'I already have a card');
   document.querySelectorAll('#cdogs button').forEach((b,i)=>{b.setAttribute('aria-pressed',i==cdog);b.lastChild.textContent=tr(DOGS[i].n)});
-  if(show&&sv.card){dogPic($('cshow').querySelector('canvas'),cdog);$('cshow').querySelector('b').textContent=sv.card.name;const d=new Date(sv.card.joined);
+  if(show&&sv.card){dogPic($('cshow').querySelector('canvas'),cdog);$('cshow').querySelector('b').textContent=caps(sv.card.name);const d=new Date(sv.card.joined);
     $('cshow').querySelector('dl').replaceChildren(...[['Best score',sv.best],['Dogs saved',sv.total],['Night reached',sv.night+1],['Playing since',[d.getDate(),d.getMonth()+1,d.getFullYear()].join('.')]].flatMap(([a,b])=>[Object.assign(document.createElement('dt'),{textContent:tr(a)}),Object.assign(document.createElement('dd'),{textContent:b})]))}}
 $('cdogs').append(...DOGS.map((d,i)=>{const b=document.createElement('button'),c=document.createElement('canvas');c.width=264;c.height=189;dogPic(c,i);b.append(c,document.createElement('span'));b.onclick=()=>{cdog=i;if(sv.card){sv.card.dog=sv.card.set=d.id;save();cardBtn();sync().then(()=>refresh())}drawCard()};return b}));
 const CERR={taken:'That name already has a player card. If it is yours, log in. Otherwise pick another name.',reserved:'That name belongs to Baia. Start a night with it first and type the secret word.',wrong:'That nickname or code is not right.',locked:'Too many wrong codes. Try again later.',bad:'The code must be 4 digits.',offline:'No connection just now. Try again.'};
-let sending=false;$('cgo').onclick=async()=>{if(sending)return;const n=$('cname').value.trim(),k=$('ccode').value;if(!n){cMsg(tr('Type your name first.'));return $('cname').focus()}if(!/^\d{4}$/.test(k)){cMsg(tr(CERR.bad));return $('ccode').focus()}
+let sending=false;$('cgo').onclick=async()=>{if(sending)return;const n=plain($('cname').value.trim()),k=$('ccode').value;if(!n){cMsg(tr('Type your name first.'));return $('cname').focus()}if(!/^\d{4}$/.test(k)){cMsg(tr(CERR.bad));return $('ccode').focus()}
   sending=true;$('cgo').disabled=true;cMsg('…');const log=cmode=='login',c=log?await rpc('card_login',{p_name:n,p_code:k}):await rpc('card_create',{p_name:n,p_code:k,p_dog:DOGS[cdog].id,p_word:hers(n)&&sv.word||null});sending=false;$('cgo').disabled=false;
   if(!c.pass)return cMsg(tr(CERR[c.error]||CERR.offline));
   if(log&&sv.player&&sv.player.toLowerCase()!=c.name.toLowerCase()&&mode=='menu')bank();
