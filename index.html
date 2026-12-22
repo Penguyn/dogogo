@@ -40,7 +40,7 @@ button{font:inherit;font-weight:700;min-height:44px;border:0;border-radius:12px;
 #alt{width:100%;background:none;margin-top:4px;text-decoration:underline;text-underline-offset:3px}
 #over.won{background:none;box-shadow:none;align-items:start}#over.won #links{display:none}#over.won p{margin-bottom:6px}
 #inst{width:100%;margin-top:8px;background:#0e6468;color:#fff}body:not([data-mode=menu]) #inst{display:none}
-#steps img{display:block;width:84px;border-radius:19px;margin:0 auto 12px}#steps ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}#steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;line-height:1.25}#steps svg{width:40px;height:40px;fill:none;stroke:#1f6fd6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#steps p{margin:12px 0 0;font-size:15px}
+#steps img{display:block;width:84px;border-radius:19px;margin:0 auto 12px}#steps ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}#steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;line-height:1.25}#steps svg{width:40px;height:40px;fill:none;stroke:#1f6fd6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#steps p{margin:12px 0 0;font-size:15px}#steps .big{display:block;box-sizing:border-box;width:100%;margin:12px 0;padding:12px;border:0;border-radius:12px;background:#0e6468;color:#fff;font:inherit;font-weight:700;font-size:18px;text-align:center;text-decoration:none}
 #anon{margin:10px 0 0;font-size:13px;text-align:center;opacity:.75}body:not([data-mode=menu]) #anon{display:none}
 #links{display:flex;gap:8px;margin-top:10px}#links button{flex:1;padding:6px 8px;background:#fff}#links #mute{flex:0 0 48px;padding:0;display:grid;place-items:center}
 /* lists scroll inside the card, so nothing can slide out above their title bar */
@@ -626,13 +626,20 @@ const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(U
 const installed=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true;
 if(installed&&/iPhone|iPod/.test(navigator.userAgent))document.body.classList.add('iphone');
 $('anon').hidden=!CLOUD.url;let offer=null;const appBtn=()=>$('inst').hidden=!CLOUD.url||installed||!(offer||IOS||DROID);
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;appBtn()});addEventListener('appinstalled',()=>{offer=null;$('inst').hidden=true;view('home')});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;appBtn();if(!$('app').hidden)steps()});addEventListener('appinstalled',()=>{offer=null;$('inst').hidden=true;view('home')});
 const PIC={share:'<path d="M12 15V3M8 6.5L12 3l4 3.5M8 10H5.5v11h13V10H16"/>',add:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',ok:'<path d="M4.5 12.5l5 5L19.5 7"/>',dots:'<path d="M12 5.5v.1M12 12v.1M12 18.5v.1" stroke-width="3.4"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.4 5.2-5.2 2.4 2.4-5.2z"/>'};
-function steps(){const L=[];if(INAPP)L.push(['web','Open this page in <b>'+(IOS?'Safari':'Chrome')+'</b> first. Look for that in the menu of the app you are in now.']);
+// Messenger and similar apps on Android cannot install anything: hand the page over to Chrome, which opens this guide again
+const PAGE=location.origin+location.pathname,CHROME='intent://'+PAGE.replace(/^https?:\/\//,'')+'?app=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(PAGE+'?app=1')+';end';
+async function install(){const o=offer;offer=null;o.prompt();try{await o.userChoice}catch(e){}appBtn();if(!$('app').hidden)steps()}
+function steps(){const pic='<img src="icon-180.png" alt="DOGoGo icon">';
+  if(offer){$('steps').innerHTML=pic+'<button class="big">Install DOGoGo</button><p>Then open it from your home screen. It may ask for your name once more.</p>';$('steps').querySelector('.big').onclick=install;return}
+  if(INAPP&&DROID){$('steps').innerHTML=pic+'<p>This app cannot install games, but Chrome can.</p><a class="big" href="'+CHROME+'">Open in Chrome</a><p>Then tap <b>Install DOGoGo</b> there.</p><p>If nothing happens, tap <b>•••</b> at the top of this screen and choose to open the page in Chrome or your browser.</p>';return}
+  const L=[];if(INAPP)L.push(['web','Open this page in <b>'+(IOS?'Safari':'Chrome')+'</b> first. Look for that in the menu of the app you are in now.']);
   if(IOS)L.push(['share','Tap <b>Share</b> in the browser bar. If you do not see it, tap <b>•••</b> first.'],['add','Scroll down and tap <b>Add to Home Screen</b>.'],['ok','Tap <b>Add</b>. Done!']);
   else L.push(['dots','Tap <b>⋮</b> at the top of the browser.'],['add','Tap <b>Install app</b> or <b>Add to Home screen</b>.'],['ok','Confirm. Done!']);
-  $('steps').innerHTML='<img src="icon-180.png" alt="DOGoGo icon"><ol>'+L.map(([i,t])=>'<li><svg viewBox="0 0 24 24" aria-hidden="true">'+PIC[i]+'</svg><span>'+t+'</span></li>').join('')+'</ol><p>Then open DOGoGo from your home screen. It may ask for your name once more.</p>'}
-$('inst').onclick=async()=>{if(offer){const o=offer;offer=null;o.prompt();try{await o.userChoice}catch(e){}appBtn();return}steps();view('app')};appBtn();
+  $('steps').innerHTML=pic+'<ol>'+L.map(([i,t])=>'<li><svg viewBox="0 0 24 24" aria-hidden="true">'+PIC[i]+'</svg><span>'+t+'</span></li>').join('')+'</ol><p>Then open DOGoGo from your home screen. It may ask for your name once more.</p>'}
+$('inst').onclick=()=>{if(offer)return install();steps();view('app')};appBtn();
+if(/[?&]app=1/.test(location.search)){history.replaceState(null,'',PAGE);if(!installed)setTimeout(()=>{steps();view('app')})}
 const KEYS={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||e.metaKey||e.ctrlKey)return;const k=KEYS[e.code];if(k&&mode=='play'){G.want=D[k];e.preventDefault()}
   else if((e.code=='Space'||e.code=='KeyP')&&e.target.tagName!='BUTTON'){if($('home').hidden&&mode!='play')return;e.preventDefault();mode=='play'?pause():act&&act()}
