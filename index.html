@@ -235,7 +235,7 @@ function sunrise(){const all=[...G.pack,...G.men.map(m=>m.carry).filter(Boolean)
 function bank(){if(sv.run&&sv.run.score){saveScore();pend=entry(sv.run);saveScore()}sv.run=null;save()}
 const entry=o=>({id:Date.now().toString(36)+R().toString(36).slice(2,8),score:o.score,safe:o.safe,at:new Date().toISOString()});
 // ---- top 10: always kept on this device, and shared through the page's database when it can be
-const CLOUD={url:'',key:''};
+const CLOUD={url:'https://hgvjhxxiysluaxtctjxu.supabase.co',key:'sb_publishable_Hh6W-220bMHV597A6-PBuQ_xNtXH3tx'};
 let store=null,shared=[],readOnly=false,busy=false,pend=null;
 const COL='scores',clean=(id,d)=>({id,name:String(d.name||'Someone').slice(0,14),score:Math.max(0,Math.floor(Number(d.score)||0)),safe:Math.max(0,Math.floor(Number(d.safe)||0))});
 const ranked=()=>{const m=new Map();for(const x of[...sv.scores.map(d=>clean(d.id,d)),...shared])m.set(x.id,x);return[...m.values()].sort((a,b)=>b.score-a.score).slice(0,10)};
