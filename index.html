@@ -238,10 +238,11 @@ function step(dt){
 const MESSAGE=''; // a personal note for the ending goes here
 const upright=()=>innerWidth/innerHeight<.75;
 function setNight(n){night=n;chapter=n%4;cur=CH[chapter];const tall=upright(),h=H;MAP=tall?[...cur.map.slice(0,-1),...cur.more,FULL,EDGE]:cur.map;H=MAP.length;document.documentElement.style.setProperty('--h',H);if(bg)h==H?drawBg():size()}
+const who=()=>sv.player||'Baia',safe=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const title=n=>'Night '+(n+1)+': '+CH[n%4].name;
 function sunrise(){const all=[...G.pack,...G.men.map(m=>m.carry).filter(Boolean)];all.forEach(d=>{if(d.f!=null){const k=DOGS[d.f].id;sv.saved[k]=(sv.saved[k]||0)+1}});G.safe+=all.length;G.tonight+=all.length;sv.total+=all.length;G.pack=[];G.men=[];G.power=G.shield=0;add(500+100*all.length);
   const n=night+1;sv.night=n;sv.run={score:G.score,safe:G.safe};save();friendCounts();hud();[523,659,784,1047].forEach((f,i)=>beep(f,f,.25,'triangle',.09,i*.13));
-  const[h,t]=PARTY[night%8];mode='won';wonAt=clock;document.body.style.setProperty('--floor',['#d9b98a','#c99c69','#5d8a4a','#5d8a4a','#d9b98a','#3f9a9a','#5d8a4a','#5d8a4a'][night%8]);$('over').className='won';
+  let[h,t]=PARTY[night%8];if(night%8==2&&!hers(who())){h='You won! Time for a hug';t='Everyone earned one tonight.'}h=h.replace('Baia',()=>who());t=t.replace('Baia',()=>safe(who()));mode='won';wonAt=clock;document.body.style.setProperty('--floor',['#d9b98a','#c99c69','#5d8a4a','#5d8a4a','#d9b98a','#3f9a9a','#5d8a4a','#5d8a4a'][night%8]);$('over').className='won';
   show(h,'<p>'+t+' <b>Score '+G.score+'</b></p>'+(n%4==0&&MESSAGE?'<p><b>'+MESSAGE+'</b></p>':''),title(n),()=>begin(n,true))}
 // a run left unfinished still counts for the top 10
 function bank(){if(sv.run&&sv.run.score){saveScore();pend=entry(sv.run);saveScore()}sv.run=null;save()}
@@ -573,7 +574,7 @@ function draw(){if(!bg)return;if(mode=='won')return scene();g.setTransform(1,0,0
   it.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());g.restore();
   G.puffs.forEach(q=>{g.globalAlpha=1-q.a/.7;for(let i=0;i<7;i++){const a=i*T/7,k=.15+q.a*.9;el(g,q.x+.5+Math.cos(a)*k,q.y+.5+Math.sin(a)*k*.8,.2-q.a*.15,.2-q.a*.15,'#fff6ea')}g.globalAlpha=1});
   G.vans.forEach(drawVan);
-  if(sv.hero.trim())label(sv.hero.trim(),h[0]+.5,h[1]-.4,'#fff',.36);
+  label(who(),h[0]+.5,h[1]-.4,'#fff',.36);
   G.pops.forEach(p=>{g.globalAlpha=Math.min(1,3-p.a*2);label(p.t,p.x+.5,p.y+.1-p.a*.7,p.c,.46);g.globalAlpha=1});
   const m=G.noteT&&G.note||title(night);if(m!=told)$('say').textContent=told=m;if(G.len)dawnBar(Math.min(1,G.time/G.len))}
 
@@ -587,7 +588,7 @@ const IC={pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',play:'<path d="M7 4l13 
 function icons(){for(const[id,i,l]of[['pause','pause','Pause'],['mute',sv.mute?'off':'on',sv.mute?'Turn sound on':'Turn sound off']]){$(id).innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[i]+'</svg>';$(id).setAttribute('aria-label',l)}}
 function menu(){mode='menu';$('over').className='';const n=sv.night;setNight(n);reset(sv.run);icons();hud();
   $('pname').value=sv.player;askWord(false);whoMsg('');
-  show('DOGoGo','<p>Baia knows every dog in Tbilisi.</p>'+how(),title(n),()=>named(()=>begin(n,true)),n?'Start from night 1':'',()=>named(()=>begin(0)))}
+  show('DOGoGo','<p>'+(hers(who())?safe(who()):'Baia')+' knows every dog in Tbilisi.</p>'+how(),title(n),()=>named(()=>begin(n,true)),n?'Start from night 1':'',()=>named(()=>begin(0)))}
 const whoMsg=t=>{$('whomsg').textContent=t;$('whomsg').hidden=!t},askWord=b=>document.querySelectorAll('.word').forEach(e=>e.hidden=!b);
 // the database makes the same check, so skipping this one does not help
 const LIKE='бваиыіяхнһоβαιοბაიჰხო1!|4@80yı',LATIN='bbaiiiahhhobaiobaihhoiiiaaboii';
