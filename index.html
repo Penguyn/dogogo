@@ -202,8 +202,39 @@ function musicStep(a,out,k,t,e){const bar=SONG[k/6|0],i=k%6,n=bar.n[i];
   if(i%3==0)tone(a,out,'triangle',hz(bar.b,-2),t,e*2.8,.15);
   if(!i)tone(a,out,'triangle',hz(0,-1),t,e*5.8,.045);
   if(bar.d){if(i%3)tone(a,out,'square',hz(i%3==1?bar.b:bar.b+4,0),t,e*.4,.012);if(i==0||i==3)drum(a,out,t,1,i?.12:.17);if(i==2||i==4||i==5)drum(a,out,t,0,i==4?.05:.032)}}
-function music(){if(!ac||sv.mute||mode!='play'&&mode!='won')return;const now=ac.currentTime;if(mnext<now)mnext=now+.05;
-  while(mnext<now+.22){const e=.158/(1+Math.min(.18,(lvl()-1)*.02)+(G.power>0?.12:0));musicStep(ac,ac.destination,mstep,mnext,e);mnext+=e;mstep=(mstep+1)%STEPS}}
+// ---- district melodies: each mood plays its own eight bars, then the opening of the main tune in the same style
+const MOOD=(()=>{const NB=new WeakMap();function noise(a,out,t,len,v,type,f,q=.7,att=.002){let b=NB.get(a);if(!b){b=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;NB.set(a,b)}const n=a.createBufferSource(),g=a.createGain(),l=a.createBiquadFilter();n.buffer=b;n.loop=true;l.type=type;l.frequency.value=f;l.Q.value=q;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+len);n.connect(l).connect(g).connect(out);n.start(t,R());n.stop(t+len+.02)}
+function tone(a,out,type,f,t,len,v,o={}){const s=a.createOscillator(),g=a.createGain(),at=o.att||.008;s.type=type;s.frequency.setValueAtTime(f,t);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+(o.gl||len));if(o.det)s.detune.value=o.det;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+at);if(o.pluck)g.gain.exponentialRampToValueAtTime(.0001,t+len);else{g.gain.setValueAtTime(v,t+Math.max(at,len*.55));g.gain.exponentialRampToValueAtTime(.0001,t+len)}let e=s;if(o.lp){const l=a.createBiquadFilter();l.type='lowpass';l.frequency.value=o.lp;s.connect(l);e=l}e.connect(g).connect(out);s.start(t);s.stop(t+len+.02)}
+const kick=(a,o,t,v=.16)=>tone(a,o,'sine',130,t,.17,v,{to:46,gl:.13,pluck:1}),hat=(a,o,t,v=.04)=>noise(a,o,t,.05,v,'highpass',5000),clap=(a,o,t,v=.09)=>{for(const d of[0,.012,.024])noise(a,o,t+d,.09,v,'bandpass',1700,1.1)},tak=(a,o,t,v=.06)=>noise(a,o,t,.06,v,'highpass',2600);
+const bird=(a,o,t,v=.02)=>{const f=2300+R()*900;for(let i=0;i<3;i++)tone(a,o,'sine',f+i*120,t+i*.1,.08,v,{to:f*1.35,pluck:1})};
+const voice=(a,o,f,t,len,v)=>{for(const d of[-9,0,8])tone(a,o,'sawtooth',f,t,len,v/3,{att:Math.min(.12,len*.25),lp:Math.min(1300,f*2.6),det:d})};
+// every mood: seconds per step, its own eight bars, their bass, and how a step is played
+const M=[
+{id:'lakes',e:.235,top:['0 - 2 4 - -','5 - 4 2 - -','3 - 5 7 - -','4 - - - - -','6 - 5 4 - 2','3 - 4 5 - -','4 - 2 1 - -','0 - - - - -'],b:[0,-2,-4,0,-1,-4,-3,0],
+ f(s){const{a,o,t,e,i,d,l,b,k}=s;if(d!=null){tone(a,o,'triangle',hz(d,0),t,e*l*1.5,.15,{att:.03,pluck:1});tone(a,o,'sine',hz(d,1),t+e*.5,e*l,.022,{pluck:1})}tone(a,o,'sine',hz(b+[0,2,4,7,4,2][i],-1),t,e*2,.055,{pluck:1});if(!i)tone(a,o,'sine',hz(b,-2),t,e*6,.13,{att:.08});if(k%12==0)noise(a,o,t,e*11,.05,'lowpass',620,.4,e*5);if(k%24==16)bird(a,o,t)}},
+{id:'forest',e:.168,top:['7 - 4 7 - 4','8 - 7 5 - -','6 - 3 6 - 3','7 - 5 4 - -','4 5 6 7 - -','6 5 4 3 - -','2 3 4 1 - 2','0 - - 0 - -'],b:[0,-2,-1,0,0,-4,-3,0],
+ f(s){const{a,o,t,e,i,d,l,b,k}=s;if(d!=null){tone(a,o,'triangle',hz(d,0),t,.34,.17,{pluck:1});tone(a,o,'square',hz(d,0),t,.09,.022,{pluck:1})}if(i==0)tone(a,o,'triangle',hz(b,-2),t,.4,.2,{pluck:1});if(i==2||i==3||i==5)tone(a,o,'triangle',hz(b+(i==3?4:2),-1),t,.2,.085,{pluck:1});if(i==0||i==3)noise(a,o,t,.035,.05,'bandpass',900,4);if(k%48==40){tone(a,o,'sine',784,t,.2,.05);tone(a,o,'sine',622,t+.27,.3,.05)}if(k%48==16)bird(a,o,t,.016)}},
+{id:'town',e:.205,top:['0 - - 2 - 3','4 - - - 3 -','2 - 3 4 - 5','4 - - - - -','7 - - 6 - 5','4 - 5 3 - -','2 - 1 2 - 1','0 - - - - -'],b:[0,0,-1,0,-2,-1,-1,0],
+ f(s){const{a,o,t,e,i,d,l,b,k,last}=s;if(d!=null){voice(a,o,hz(d,0),t,e*l*1.08,.15);voice(a,o,last?hz(0,-1)*1.4983:hz(d-3),t,e*l*1.08,.11)}if(!i)voice(a,o,hz(b,-1),t,e*6.1,.2);if(!i)tone(a,o,'sine',hz(b,-2),t,e*6,.09,{att:.05});if(i==0)kick(a,o,t,.1);if(i==3)tak(a,o,t,.022);if(i==5)tak(a,o,t,.014);if(k%48==0)for(const[m,v]of[[1,.05],[2.76,.022],[5.4,.01]])tone(a,o,'sine',hz(0,1)*m,t,2.6,v,{pluck:1})}},
+{id:'market',e:.133,top:['4 4 5 4 3 4','2 3 4 2 1 0','4 4 5 4 3 4','7 6 5 4 - -','7 7 8 7 6 5','6 6 7 6 5 4','5 4 3 2 1 2','0 0 - 0 - -'],b:[0,-1,0,3,0,-1,-3,0],
+ f(s){const{a,o,t,e,i,d,l,b,k}=s;if(d!=null)for(const[x,v,q]of[[0,.045,-6],[0,.045,7],[-2,.022,0]])tone(a,o,'sawtooth',hz(d+x),t,e*l*.92,v,{lp:2600,det:q});if(i%3==0)tone(a,o,'triangle',hz(b,-2),t,e*1.8,.2,{pluck:1});else tone(a,o,'square',hz(b+(i%3==1?2:4),0),t,e*.5,.016,{pluck:1});if(i==0||i==3)kick(a,o,t,i?.13:.18);if(i==3)clap(a,o,t,.06);if(i%3)hat(a,o,t,i%3==2?.045:.025);if(k%48>44)tak(a,o,t+e/2,.06)}},
+{id:'train',e:.15,top:['0 0 0 2 - -','0 0 0 3 - 2','4 4 4 5 - 4','3 2 1 0 - -','4 4 4 7 - 6','5 5 5 4 - 3','2 2 2 3 - 1','0 - - 0 - -'],b:[0,0,-1,0,0,-2,-3,0],
+ f(s){const{a,o,t,e,i,d,l,b,k}=s;if(d!=null){tone(a,o,'square',hz(d),t,e*l*.85,.055,{lp:2400});if(i%3==0)tone(a,o,'square',hz(d-3),t,e*l*.8,.028,{lp:2000})}noise(a,o,t,i%3==0?.11:.06,[.13,.045,.07,.1,.045,.07][i],'bandpass',i%3?2300:1100,.8);if(i==0||i==3){tone(a,o,'triangle',hz(b+(i?4:0),-2),t,e*2.4,.2,{pluck:1});kick(a,o,t,.1)}if(k%48==0)for(const f of[587,698,880])tone(a,o,'triangle',f*.97,t,k%96?.45:.85,.035,{att:.05,to:f,gl:.12})}},
+{id:'blocks',e:.178,top:['0 - - 3 - 2','0 - - - - -','0 - - 3 - 4','2 - - - - 1','6 - 4 - 3 -','4 - - - 2 -','3 - 2 1 - -','0 - - - - -'],b:[0,0,-2,-1,-4,0,-3,0],
+ f(s){const{a,o,t,e,i,d,l,b,k}=s;if(d!=null){tone(a,o,'triangle',hz(d,0),t,e*l*1.1,.11,{pluck:1});tone(a,o,'square',hz(d,0),t,e*l*.8,.026,{lp:900})}if(!i)for(const x of[0,2,4,6])tone(a,o,'triangle',hz(b+x,-1),t+x*.006,e*5.4,.042,{att:.02,pluck:1});if(i==0||i==4)tone(a,o,'sine',hz(b,-2),t,e*(i?1.6:3),.24,{pluck:1});if(i==0||i==4)kick(a,o,t,i?.12:.2);if(i==3)clap(a,o,t,.085);hat(a,o,t,i%2?.012:.026)}}];
+return Object.fromEntries(M.map(m=>[m.id,{e:m.e,play(a,o,k,t,e){const bar=k/6|0,i=k%6,own=bar<8,j=bar%8,n=(own?m.top:TUNE.A.top)[j].split(' ');let d=null,l=1;if(n[i]!='-'){d=+n[i];while(i+l<6&&n[i+l]=='-')l++}m.f({a,o,t,e,i,d,l,b:(own?m.b:TUNE.A.bass)[j],k,last:j==7})}}]))})();
+const PLACE={lakes:'Turtle Lake,Lisi Lake,Tbilisi Sea',forest:'Dighomi,Vake,Vera',market:'Didube,Samgori,Isani,Ortachala,Marjanishvili',train:'Nadzaladevi',blocks:'Saburtalo,Nutsubidze,Gldani,Varketili'},VOL={lakes:.8,forest:1.35,town:.9,market:1.4,train:1.25,blocks:1.1};
+const moodOf=name=>Object.keys(PLACE).find(k=>PLACE[k].split(',').includes(name))||'town';
+let mkey='',mbus=null;
+function hush(){if(!mbus)return;const b=mbus;mbus=null;b.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>b.disconnect(),500)}
+function music(){if(!ac)return;if(sv.mute||mode!='play'&&mode!='won'){hush();return}
+  const key=mode=='won'?'main':moodOf(cur.name);if(key!=mkey){hush();mkey=key;mstep=0}
+  if(!mbus){mnext=0;mbus=ac.createGain();mbus.connect(ac.destination)}
+  const now=ac.currentTime;if(mnext<now)mnext=now+.05;
+  while(mnext<now+.22){const main=key=='main'||key=='town'&&mstep<STEPS,m=main?null:MOOD[key],e=(main?.158:m.e)/(1+(mode=='play'?Math.min(.18,(lvl()-1)*.02)+(G.power>0?.12:0):0));
+    mbus.gain.setValueAtTime(main?1:VOL[key],mnext);
+    if(main)musicStep(ac,mbus,mstep,mnext,e);else m.play(ac,mbus,key=='town'?mstep-STEPS:mstep,mnext,e);
+    mnext+=e;mstep=(mstep+1)%(key=='main'?STEPS:key=='town'?STEPS+96:96)}}
 setInterval(music,60);
 
 // ---- game state
